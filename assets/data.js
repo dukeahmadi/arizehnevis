@@ -1,20 +1,29 @@
-// داده‌های نمونه برای نسخه آزمایشی. بعداً با پایگاه داده (مثلاً Supabase) جایگزین می‌شود.
-window.SAMPLE_REQUESTS = [
-  { id: 1001, client: "مراجع نمونه ۱", subject: "درخواست تقسیط بدهی", authority: "اداره امور مالیاتی", date: "۱۴۰۵/۰۹/۱۰", status: "new",
-    description: "مراجع درخواست تقسیط بدهی مالیاتی سال گذشته را دارد." },
-  { id: 1002, client: "مراجع نمونه ۲", subject: "اعتراض به رأی کمیسیون ماده ۱۰۰", authority: "شهرداری", date: "۱۴۰۵/۰۹/۰۹", status: "in_progress",
-    description: "اعتراض به جریمه تعیین‌شده برای اضافه‌بنا." },
-  { id: 1003, client: "مراجع نمونه ۳", subject: "درخواست اعاده دادرسی", authority: "دادگستری", date: "۱۴۰۵/۰۹/۰۸", status: "review",
-    description: "تهیه لایحه اعاده دادرسی با استناد به مدرک جدید." },
-  { id: 1004, client: "مراجع نمونه ۴", subject: "درخواست انتقال محل خدمت", authority: "آموزش و پرورش", date: "۱۴۰۵/۰۹/۰۵", status: "done",
-    description: "درخواست انتقال به دلیل شرایط خانوادگی." },
-  { id: 1005, client: "مراجع نمونه ۵", subject: "شکایت از تأخیر در پاسخگویی", authority: "سامانه ۱۱۱", date: "۱۴۰۵/۰۹/۰۴", status: "new",
-    description: "پیگیری درخواست بی‌پاسخ مانده پس از سه ماه." },
+// داده‌های نمونه برای نسخه آزمایشی. بعداً با پایگاه داده جایگزین می‌شود.
+window.DOC_TYPES = [
+  { key: "dadkhast",  title: "دادخواست",  desc: "طرح دعوای حقوقی در دادگاه",        icon: "d-dadkhast",  open: 12 },
+  { key: "shekvaeeh", title: "شکوائیه",   desc: "شکایت کیفری به دادسرا",            icon: "d-shekvaeeh", open: 7 },
+  { key: "layeheh",   title: "لایحه",     desc: "دفاعیه، اعتراض و توضیحات تکمیلی", icon: "d-layeheh",   open: 9 },
+  { key: "ezharnameh",title: "اظهارنامه", desc: "اخطار رسمی پیش از اقدام قانونی",  icon: "d-ezharnameh",open: 4 },
 ];
 
-window.STATUS_LABELS = {
-  new: "جدید",
-  in_progress: "در حال نگارش",
-  review: "در انتظار بازبینی",
-  done: "تحویل شده",
+window.STATUS = {
+  new:      { label: "جدید",            tone: "info" },
+  draft:    { label: "در حال نگارش",    tone: "warn" },
+  review:   { label: "منتظر بازبینی",   tone: "accent" },
+  done:     { label: "تحویل شده",       tone: "ok" },
 };
+
+window.CASES = [
+  { id: 2417, type: "dadkhast",   client: "حسین کاظمی",  subject: "مطالبه وجه چک",                 court: "شورای حل اختلاف",         date: "امروز، ۱۰:۲۰", status: "new" },
+  { id: 2416, type: "shekvaeeh",  client: "زهرا محمدی",  subject: "کلاهبرداری اینترنتی",           court: "دادسرای جرائم رایانه‌ای", date: "امروز، ۰۹:۴۵", status: "draft" },
+  { id: 2415, type: "layeheh",    client: "علی نوروزی",  subject: "لایحه دفاعیه تجدیدنظر",         court: "دادگاه تجدیدنظر استان",    date: "دیروز",        status: "review" },
+  { id: 2414, type: "ezharnameh", client: "فاطمه احمدی", subject: "تخلیه ملک استیجاری",            court: "دفتر خدمات قضایی",         date: "دیروز",        status: "draft" },
+  { id: 2413, type: "dadkhast",   client: "رضا صادقی",   subject: "الزام به تنظیم سند رسمی",      court: "دادگاه حقوقی",              date: "۸ آذر",        status: "done" },
+  { id: 2412, type: "shekvaeeh",  client: "مینا جعفری",  subject: "توهین و تهدید",                 court: "دادسرای عمومی و انقلاب",   date: "۷ آذر",        status: "done" },
+];
+
+window.TASKS = [
+  { time: "۱۱:۰۰", text: "تماس با حسین کاظمی برای مدارک چک", done: false },
+  { time: "۱۲:۳۰", text: "بازبینی لایحه پرونده ۲۴۱۵",         done: false },
+  { time: "۱۵:۰۰", text: "ارسال اظهارنامه فاطمه احمدی",       done: true },
+];

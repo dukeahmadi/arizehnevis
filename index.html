@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عریضه‌نویس | پنل کارشناسی</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo">ع</span>
+      <div>
+        <strong>عریضه‌نویس</strong>
+        <small>پنل کارشناسی</small>
+      </div>
+    </div>
+    <nav>
+      <a href="#" class="active" data-view="dashboard">داشبورد</a>
+      <a href="#" data-view="requests">درخواست‌ها</a>
+      <a href="#" data-view="templates">قالب‌های عریضه</a>
+      <a href="#" data-view="clients">مراجعین</a>
+      <a href="#" data-view="settings">تنظیمات</a>
+    </nav>
+    <div class="user">
+      <span class="avatar">ک</span>
+      <div><strong>کارشناس</strong><small>نسخه آزمایشی</small></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <h1 id="view-title">داشبورد</h1>
+      <input type="search" id="search" placeholder="جستجو در درخواست‌ها…">
+    </header>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>درخواست‌های اخیر</h2>
+        <select id="status-filter">
+          <option value="">همه وضعیت‌ها</option>
+          <option value="new">جدید</option>
+          <option value="in_progress">در حال نگارش</option>
+          <option value="review">در انتظار بازبینی</option>
+          <option value="done">تحویل شده</option>
+        </select>
+      </div>
+      <table>
+        <thead>
+          <tr><th>شماره</th><th>مراجع</th><th>موضوع</th><th>مرجع رسیدگی</th><th>تاریخ</th><th>وضعیت</th></tr>
+        </thead>
+        <tbody id="requests-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer-panel">
+      <button class="close" id="drawer-close" aria-label="بستن">×</button>
+      <div id="drawer-content"></div>
+    </div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

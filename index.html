@@ -65,13 +65,19 @@
   <div class="shell">
     <aside class="side">
       <a class="brand" href="#home">
-        <img src="assets/icon.svg" alt="" width="42" height="42">
+        <img src="assets/icon.svg" alt="" width="44" height="44">
         <span><strong>عریضه‌نویس</strong><small>میز کار کارشناس</small></span>
       </a>
       <nav class="side-nav" id="side-nav"></nav>
+      <div class="side-help">
+        <strong>راهنمای نگارش</strong>
+        <small>نمونه‌های تأییدشده برای هر نوع سند</small>
+        <a href="#templates">مشاهده قالب‌ها</a>
+      </div>
       <div class="me">
         <span class="avatar">م‌ر</span>
-        <span><strong>مریم رضایی</strong><small>کارشناس ارشد</small></span>
+        <span><strong>مریم رضایی</strong><small>کارشناس ارشد · شعبه مرکزی</small></span>
+        <span class="online" title="آنلاین"></span>
       </div>
     </aside>
 
@@ -82,7 +88,19 @@
       <button class="icon-btn" aria-label="اعلان‌ها"><svg><use href="#i-bell"/></svg><b class="dot"></b></button>
     </header>
 
-    <main class="main" id="view"></main>
+    <div class="content">
+      <header class="d-top">
+        <div class="crumb" id="crumb"></div>
+        <label class="search">
+          <svg><use href="#i-search"/></svg>
+          <input class="q" type="search" placeholder="جستجوی نام، موضوع یا شماره پرونده">
+          <kbd>/</kbd>
+        </label>
+        <button class="icon-btn ring" aria-label="اعلان‌ها"><svg><use href="#i-bell"/></svg><b class="dot"></b></button>
+        <button class="btn primary" data-new><svg><use href="#i-plus"/></svg>سند جدید</button>
+      </header>
+      <main class="main" id="view"></main>
+    </div>
 
     <nav class="tabbar" id="tabbar"></nav>
   </div>

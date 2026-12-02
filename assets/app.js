@@ -4,6 +4,12 @@
   const CASES = window.CASES;
   const TASKS = window.TASKS;
   const WEEK = window.WEEK;
+  const CASES_KEY = "arizeh.cases";
+  try {
+    const mine = JSON.parse(localStorage.getItem(CASES_KEY) || "[]");
+    if (Array.isArray(mine)) CASES.unshift(...mine.filter((m) => m && m.id && typeOf0(m.type)));
+  } catch (e) {}
+  function typeOf0(k) { return window.DOC_TYPES.some((t) => t.key === k); }
 
   const $ = (id) => document.getElementById(id);
   const fa = (n) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
@@ -208,6 +214,15 @@
   function route() {
     const h = location.hash.slice(1) || "home";
     let html, navKey = h, crumb, mTitle = "";
+    document.body.classList.toggle("wizard-on", h === "new-ezharnameh");
+    if (h === "new-ezharnameh") {
+      $("view").innerHTML = `<div id="wiz"></div>`;
+      setChrome("home", `<a href="#home">خانه</a> / <a href="#doc-ezharnameh">اظهارنامه</a> / <b>اظهارنامه جدید</b>`, "اظهارنامه جدید");
+      window.Ezharnameh.mount($("wiz"), { addCase, toast });
+      window.scrollTo(0, 0);
+      onScroll();
+      return;
+    }
     if (h.startsWith("doc-") && typeOf(h.slice(4))) {
       const t = typeOf(h.slice(4));
       html = views.doc(t);
@@ -245,7 +260,10 @@
       };
     });
     const st = $("start");
-    if (st) st.addEventListener("click", () => toast("فرم این بخش در مرحله بعد ساخته می‌شود"));
+    if (st) st.addEventListener("click", () => {
+      if (location.hash === "#doc-ezharnameh") location.hash = "new-ezharnameh";
+      else toast("فرم این بخش در مرحله بعد ساخته می‌شود");
+    });
     document.querySelectorAll("[data-t]").forEach((cb) =>
       cb.addEventListener("change", () => {
         TASKS[cb.dataset.t].done = cb.checked;
@@ -264,10 +282,25 @@
 
   function openPicker() {
     openSheet(`<h3>چه سندی می‌نویسید؟</h3><p class="sub">نوع سند را انتخاب کنید</p>
-      <div class="pick">${TYPES.map((t) => `<a href="#doc-${t.key}" data-close>${seal(t)}<b>${t.title}</b><small>${t.desc}</small></a>`).join("")}</div>`);
+      <div class="pick">${TYPES.map((t) => `<a href="#${t.key === "ezharnameh" ? "new-ezharnameh" : "doc-" + t.key}" data-close>${seal(t)}<b>${t.title}</b><small>${t.desc}</small></a>`).join("")}</div>`);
+  }
+
+  function addCase(c) {
+    const id = Math.max(...CASES.map((x) => x.id)) + 1;
+    const rec = { id, date: "همین الان", ...c };
+    CASES.unshift(rec);
+    const t = typeOf(c.type);
+    if (t) t.open += 1;
+    try {
+      const mine = JSON.parse(localStorage.getItem(CASES_KEY) || "[]");
+      mine.unshift(rec);
+      localStorage.setItem(CASES_KEY, JSON.stringify(mine.slice(0, 200)));
+    } catch (e) {}
+    return rec;
   }
 
   function draft(c, t) {
+    if (c.text) return c.text;
     return `بسمه تعالی\n\nریاست محترم ${c.court}\n\nموضوع: ${t.title} — ${c.subject}\n\nبا سلام و احترام،\nاینجانب ${c.client} به استحضار می‌رساند ...\n\nبا تشکر\n${c.client}`;
   }
 

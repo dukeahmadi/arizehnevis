@@ -148,7 +148,26 @@
 .ez-left { text-align: right !important; line-height: 2; }
 .ez-body-cell { padding: 14px 16px !important; min-height: 220px; height: 220px; vertical-align: top !important; }
 
+/* گواهان */
+.wz-subform { padding: 16px; border-radius: 18px; background: var(--paper); border: 1.5px dashed var(--line); }
+.wz-subform input { background: var(--card) !important; }
+.wz-addp { margin-top: 12px; }
+.wz-people.bad .wz-subform { border-color: #C2413A; }
+.wz-people > .err { margin-top: 8px; }
+.wz-items .t small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.ez-top { text-align: center; font-size: 14px; margin-bottom: -8px; }
+.ez-7 { min-width: 0; font-size: 13px; }
+.ez-7 th, .ez-7 td { padding: 7px 6px; }
+.ez-7 thead th:first-child { width: 13%; }
+.ez-7 thead th:last-child { width: 27%; }
+
 /* آیکن‌های متحرک */
+.anim .a-eye { animation: aBlinkEye 3.4s .8s ease-in-out infinite; transform-origin: 60px 22px; }
+.anim .a-ripple2 { animation: aRipple 2.4s .5s ease-out infinite; transform-origin: 60px 60px; }
+.anim .a-hand-m { animation: aSpin 4s linear infinite; transform-origin: 52px 54px; }
+.anim .a-hand-h { animation: aSpin 24s linear infinite; transform-origin: 52px 54px; }
+@keyframes aBlinkEye { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
+@keyframes aSpin { to { transform: rotate(360deg); } }
 .anim .a-tilt { animation: aTilt 3.6s ease-in-out infinite; transform-origin: 60px 36px; }
 .anim .a-coin { animation: aCoin 3.6s ease-in infinite; }
 .anim .a-sheet { animation: aSheet .6s cubic-bezier(.2, .8, .2, 1) both; }
@@ -237,6 +256,7 @@
   .ez-table tr.party td { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; }
   .ez-table tr.party td::before { content: attr(data-l); color: #666; font-size: 12px; }
   .ez-table tr.party td:last-child { padding-bottom: 10px; }
+  .ez-table tr.party td:empty { display: none; }
   .ez-table td.ez-left { padding: 8px 12px 12px; }
   .ez-body-cell { height: auto; min-height: 160px; }
 }

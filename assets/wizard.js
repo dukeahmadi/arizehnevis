@@ -14,6 +14,14 @@
     return sum < 2 ? c === sum : c === 11 - sum;
   };
 
+  const NUMERIC = {
+    nid: { max: 10, check: validNid, msg: "شماره ملی معتبر نیست" },
+    postal: { max: 10, check: (v) => /^\d{10}$/.test(v), msg: "کد پستی باید ۱۰ رقم باشد" },
+    phone: { max: 11, check: (v) => /^0\d{10}$/.test(v), msg: "شماره تلفن را ۱۱ رقمی و با صفر وارد کنید" },
+    idno: { max: 10 },
+    money: {},
+  };
+
   const PERSON = [
     { k: "first", label: "نام", ph: "مثلاً علی", req: true },
     { k: "last", label: "نام خانوادگی", ph: "مثلاً محمدی", req: true },
@@ -77,6 +85,25 @@
       <path class="a-draw d3" d="M38 64h44" stroke="currentColor" stroke-width="4" stroke-linecap="round" pathLength="1"/>
       <path class="a-draw d4" d="M38 78h26" stroke="currentColor" stroke-width="4" stroke-linecap="round" pathLength="1"/>
       <rect class="a-caret" x="68" y="72" width="3" height="12" rx="1.5" fill="var(--gold)"/>
+    </svg>`,
+    people: `<svg viewBox="0 0 120 120" class="anim">
+      <g class="a-sheet s3"><circle cx="30" cy="50" r="11" fill="currentColor" opacity=".45"/><path d="M10 88c2-13 10-20 20-20s18 7 20 20z" fill="currentColor" opacity=".45"/></g>
+      <g class="a-sheet s2"><circle cx="90" cy="50" r="11" fill="currentColor" opacity=".45"/><path d="M70 88c2-13 10-20 20-20s18 7 20 20z" fill="currentColor" opacity=".45"/></g>
+      <g class="a-sheet s1"><circle cx="60" cy="42" r="15" fill="currentColor"/><path d="M32 96c3-17 14-26 28-26s25 9 28 26z" fill="currentColor"/></g>
+      <g class="a-eye"><path d="M42 22c6-7 12-10 18-10s12 3 18 10c-6 7-12 10-18 10s-12-3-18-10z" fill="var(--gold)"/><circle cx="60" cy="22" r="4.5" fill="#fff"/></g>
+    </svg>`,
+    alert: `<svg viewBox="0 0 120 120" class="anim">
+      <circle class="a-ripple2" cx="60" cy="60" r="44" fill="none" stroke="var(--gold)" stroke-width="2"/>
+      <g class="a-drop"><path d="M60 14 96 27v25c0 24-15 39-36 48C39 91 24 76 24 52V27z" fill="currentColor"/>
+      <path d="M60 36v26" stroke="var(--gold)" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="76" r="4.5" fill="var(--gold)"/></g>
+    </svg>`,
+    clock: `<svg viewBox="0 0 120 120" class="anim">
+      <circle cx="52" cy="54" r="36" fill="currentColor" opacity=".12"/>
+      <circle cx="52" cy="54" r="36" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path class="a-hand-m" d="M52 54V30" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <path class="a-hand-h" d="M52 54h16" stroke="var(--gold)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="52" cy="54" r="4" fill="currentColor"/>
+      <g class="a-drop"><path d="M92 60c-8 0-14 6-14 13 0 10 14 25 14 25s14-15 14-25c0-7-6-13-14-13z" fill="var(--gold)"/><circle cx="92" cy="73" r="5" fill="#fff"/></g>
     </svg>`,
     seal: `<svg viewBox="0 0 120 120" class="anim">
       <rect x="24" y="16" width="62" height="84" rx="8" fill="currentColor" opacity=".12"/>
@@ -165,6 +192,96 @@
     },
   };
 
+  /* ---------- شکوائیه (فرم شکایت کیفری) ---------- */
+  const S_PERSON = (strict) => [
+    { k: "first", label: "نام", ph: strict ? "مثلاً علی" : "اگر نمی‌دانید خالی بگذارید", req: strict },
+    { k: "last", label: "نام خانوادگی", ph: "مثلاً محمدی", req: true, sugg: strict ? null : ["مجهول‌الهویه"] },
+    { k: "father", label: "نام پدر", ph: strict ? "مثلاً حسن" : "اختیاری", req: strict },
+    { k: "job", label: "شغل", ph: "مثلاً آزاد، کارمند" },
+    { k: "idno", label: "شماره شناسنامه", ph: "مثلاً ۱۲۳۴", type: "idno", req: strict },
+    { k: "idplace", label: "محل صدور", ph: "مثلاً بابل", req: strict },
+  ];
+  const S_ADDRESS = (strict) => [
+    { k: "county", label: "شهرستان", ph: "مثلاً بابل", req: strict },
+    { k: "district", label: "بخش", ph: "اختیاری" },
+    { k: "village", label: "دهستان", ph: "اختیاری" },
+    { k: "street", label: "خیابان", ph: "مثلاً خیابان امام", req: strict },
+    { k: "alley", label: "کوچه", ph: "اختیاری" },
+    { k: "no", label: "شماره / پلاک", ph: "مثلاً ۲۴" },
+    { k: "postal", label: "کد پستی ده‌رقمی", ph: "۱۰ رقم", type: "postal" },
+    { k: "phone", label: "شماره تلفن", ph: "مثلاً ۰۹۱۲۱۲۳۴۵۶۷", type: "phone", req: strict },
+  ];
+  const sAddress = (p) => [
+    p.county && `شهرستان ${p.county}`, p.district && `بخش ${p.district}`, p.village && `دهستان ${p.village}`,
+    p.street, p.alley && `کوچه ${p.alley}`, p.no && `پلاک ${p.no}`, p.postal && `کد پستی ${fa(p.postal)}`, p.phone && `تلفن ${fa(p.phone)}`,
+  ].filter(Boolean).join(" – ");
+  const W_FIELDS = [
+    { k: "first", label: "نام", ph: "نام گواه", req: true },
+    { k: "last", label: "نام خانوادگی", ph: "نام خانوادگی گواه", req: true },
+    { k: "father", label: "نام پدر", ph: "اختیاری" },
+    { k: "job", label: "شغل", ph: "اختیاری" },
+    { k: "phone", label: "شماره تلفن", ph: "اختیاری", type: "phone" },
+    { k: "addr", label: "نشانی", ph: "اختیاری", wide: true },
+  ];
+  const sRow = (label, p) =>
+    `<tr class="party"><th>${label}</th><td data-l="نام">${esc(p.first)}</td><td data-l="نام خانوادگی">${esc(p.last)}</td><td data-l="نام پدر">${esc(p.father)}</td>
+      <td data-l="شغل">${esc(p.job)}</td><td data-l="شناسنامه / محل صدور">${[fa(p.idno || ""), esc(p.idplace)].filter(Boolean).join(" / ")}</td>
+      <td data-l="اقامت">${esc(p.addr !== undefined ? [p.addr, p.phone && `تلفن ${fa(p.phone)}`].filter(Boolean).join(" – ") : sAddress(p))}</td></tr>`;
+  const sLine = (label, p) => `${label}: ${fullName(p)}${p.father ? ` فرزند ${p.father}` : ""}${p.job ? `، شغل ${p.job}` : ""}${p.idno ? `، ش.ش ${p.idno}${p.idplace ? ` صادره از ${p.idplace}` : ""}` : ""}${sAddress(p) ? `، اقامت: ${sAddress(p)}` : ""}`;
+
+  DEFS.shekvaeeh = {
+    title: "شکوائیه",
+    roles: { d: "شاکی", a: "مشتکی‌عنه" },
+    extra: { witnesses: [], subject: "", reasons: [], when: "", where: "", police: "", court: "", body: "" },
+    steps: [
+      { kind: "person", who: "d", title: "مشخصات شاکی", sub: "کسی که شکایت می‌کند", short: "شاکی", icon: "person", fields: S_PERSON(true) },
+      { kind: "address", who: "d", title: "اقامت شاکی", sub: "نشانی کامل و شماره تماس شاکی", short: "اقامت شاکی", icon: "pin", fields: S_ADDRESS(true) },
+      { kind: "person", who: "a", title: "مشخصات مشتکی‌عنه یا مظنون", sub: "اگر او را نمی‌شناسید «مجهول‌الهویه» را بزنید", short: "مشتکی‌عنه", icon: "person2", fields: S_PERSON(false) },
+      { kind: "address", who: "a", title: "اقامت مشتکی‌عنه", sub: "هر قدر از نشانی را می‌دانید بنویسید", short: "اقامت مشتکی‌عنه", icon: "pin", fields: S_ADDRESS(false) },
+      { kind: "people", k: "witnesses", title: "گواهان", sub: "اگر شاهدی ندارید این مرحله را رد کنید", short: "گواهان", icon: "people", unit: "گواه",
+        fields: W_FIELDS, empty: "گواهی اضافه نشده؛ می‌توانید به مرحله بعد بروید",
+        describe: (p) => [p.father && `فرزند ${p.father}`, p.job, p.phone && fa(p.phone), p.addr].filter(Boolean).join(" · ") },
+      { kind: "fields", title: "موضوع شکایت", sub: "عنوان اتهام یا جرم", short: "موضوع", icon: "alert",
+        fields: [{ k: "subject", label: "موضوع شکایت", ph: "مثلاً کلاهبرداری از طریق فضای مجازی", req: true, wide: true,
+          sugg: ["کلاهبرداری", "خیانت در امانت", "سرقت", "توهین", "تهدید", "ضرب و جرح عمدی", "تخریب عمدی", "مزاحمت تلفنی", "صدور چک بلامحل", "افترا"] }] },
+      { kind: "list", k: "reasons", title: "دلایل شکایت", sub: "مدارک و دلایلی که شکایت را ثابت می‌کند", short: "دلایل", icon: "clip",
+        ph: "مثلاً پرینت تراکنش بانکی", sugg: ["شهادت شهود", "گواهی پزشکی قانونی", "پرینت تراکنش بانکی", "تصاویر و فیلم دوربین", "پیامک‌ها و پیام‌ها", "گزارش کلانتری", "کارشناسی", "اقرار متهم"] },
+      { kind: "fields", title: "زمان و محل وقوع جرم", sub: "تا جای ممکن دقیق بنویسید", short: "زمان و محل", icon: "clock",
+        fields: [
+          { k: "when", label: "زمان وقوع جرم", ph: "مثلاً ۱۴۰۵/۰۸/۱۲ حدود ساعت ۱۸", req: true, wide: true },
+          { k: "where", label: "محل وقوع جرم (نشانی)", ph: "مثلاً بابل، خیابان مدرس، جلوی بانک ملی", req: true, wide: true },
+          { k: "police", label: "نام کلانتری", ph: "اختیاری، مثلاً کلانتری ۱۱", wide: true },
+        ] },
+      { kind: "body", title: "شرح شکایت", sub: "دادسرا را بنویسید و شرح ماجرا را ادامه دهید", short: "شرح", icon: "doc",
+        pre: [{ k: "court", label: "دادسرای عمومی و انقلاب شهرستان", ph: "مثلاً بابل", req: true }] },
+      { kind: "review", title: "بازبینی و چاپ", sub: "فرم شکایت کیفری را یک بار دیگر ببینید", short: "بازبینی", icon: "seal" },
+    ],
+    opener: (x) => `ریاست محترم دادسرای عمومی و انقلاب شهرستان ${x.court || "…"}\nبا سلام، احتراماً به استحضار می‌رساند :`,
+    review: (x, text) => `<article class="ez-paper" id="ez-print">
+        <div class="ez-top"><span>بسمه تعالی</span></div>
+        <h1>فرم شکایت کیفری</h1>
+        <div class="ez-scroll"><table class="ez-table ez-7">
+          <thead><tr><th>مشخصات طرفین</th><th>نام</th><th>نام خانوادگی</th><th>نام پدر</th><th>شغل</th><th>شماره شناسنامه / محل صدور</th>
+            <th>اقامت<small>شهرستان – بخش – دهستان – خیابان – کوچه – شماره – کد پستی – تلفن</small></th></tr></thead>
+          <tbody>${sRow("شاکی", x.d)}${sRow("مشتکی‌عنه / مظنون", x.a)}
+            ${x.witnesses.length ? x.witnesses.map((w, i) => sRow(x.witnesses.length > 1 ? `گواه ${fa(i + 1)}` : "گواه", w)).join("") : `<tr><th>گواهان</th><td colspan="6" class="ez-left">—</td></tr>`}
+            <tr><td colspan="3" class="ez-left"><b>موضوع شکایت:</b> ${esc(x.subject)}</td>
+              <td colspan="4" class="ez-left"><b>دلایل شکایت:</b><br>${x.reasons.map((r, i) => `${fa(i + 1)}. ${esc(r)}`).join("<br>")}</td></tr>
+            <tr><td colspan="2" class="ez-left"><b>زمان وقوع جرم:</b> ${esc(x.when)}</td>
+              <td colspan="5" class="ez-left"><b>محل وقوع جرم:</b> ${esc(x.where)}${x.police ? `<br><b>نام کلانتری:</b> ${esc(x.police)}` : ""}</td></tr>
+            <tr><td colspan="7" class="ez-left ez-body-cell">${esc(text).replace(/\n/g, "<br>")}
+              <div class="ez-sign"><span>نام و امضای شاکی</span><b>${esc(fullName(x.d))}</b></div></td></tr>
+          </tbody></table></div>
+      </article>`,
+    plain: (x, text) => [
+      "فرم شکایت کیفری", sLine("شاکی", x.d), sLine("مشتکی‌عنه", x.a),
+      ...x.witnesses.map((w, i) => `گواه ${i + 1}: ${fullName(w)}${w.phone ? `، تلفن ${w.phone}` : ""}${w.addr ? `، نشانی: ${w.addr}` : ""}`),
+      `موضوع شکایت: ${x.subject}`, `دلایل شکایت: ${x.reasons.map((r, i) => `${i + 1}. ${r}`).join("، ")}`,
+      `زمان وقوع جرم: ${x.when}`, `محل وقوع جرم: ${x.where}${x.police ? ` — کلانتری: ${x.police}` : ""}`, "", text,
+    ].join("\n"),
+    toCase: (x) => ({ client: fullName(x.d), subject: x.subject.trim(), court: `دادسرای عمومی و انقلاب ${x.court}` }),
+  };
+
   /* ======================= موتور فرم ======================= */
   function mount(root, hooks, key) {
     const def = DEFS[key];
@@ -175,14 +292,14 @@
 
     const fullText = () => `${def.opener(data)}\n${(data.body || "").trim()}`;
     const save = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ data, step })); } catch (e) {} };
-    const get = (name) => { const [a, b] = name.split("."); return b ? data[a][b] : data[a]; };
+    const get = (name) => { const [a, b] = name.split("."); return (b ? data[a][b] : data[a]) ?? ""; };
     const put = (name, v) => { const [a, b] = name.split("."); if (b) data[a][b] = v; else data[a] = v; };
     const moneyHint = (v, h) => (v && v.length > 1 ? `معادل ${money(String(Math.floor(Number(v) / 10)))} تومان` : h || "");
 
     function fieldHtml(name, f) {
       const v = get(name);
-      const shown = f.type === "nid" ? fa(v) : f.type === "money" ? money(v) : v;
-      const attrs = f.type === "nid" ? 'inputmode="numeric" maxlength="10" dir="ltr" class="num" data-kind="nid"' : f.type === "money" ? 'inputmode="numeric" dir="ltr" class="num" data-kind="money"' : "";
+      const shown = f.type === "money" ? money(v) : NUMERIC[f.type] ? fa(v) : v;
+      const attrs = NUMERIC[f.type] ? `inputmode="numeric" dir="ltr" class="num" data-kind="${f.type}" ${NUMERIC[f.type].max ? `maxlength="${NUMERIC[f.type].max}"` : ""}` : "";
       return `<label class="wz-field ${f.wide ? "wide" : ""}">
         <span>${f.label}${f.req ? ' <b aria-hidden="true">*</b>' : ""}</span>
         <input name="${name}" value="${esc(shown)}" placeholder="${f.ph}" autocomplete="off" ${attrs} ${f.req ? "required" : ""}>
@@ -190,6 +307,49 @@
         <em class="err"></em>
         ${f.sugg ? `<div class="wz-sugg">${f.sugg.map((t) => `<button type="button" class="chip" data-sugg="${name}" data-v="${t}">${t}</button>`).join("")}</div>` : ""}
       </label>`;
+    }
+
+    const stepFields = (s) => s.fields || (s.kind === "person" ? PERSON : ADDRESS);
+    const s0 = (kind, who) => STEPS.find((x) => x.kind === kind && x.who === who);
+
+    function peopleHtml(s) {
+      const items = data[s.k];
+      return `<div class="wz-list wz-people">
+          <div class="wz-grid wz-subform">${s.fields.map((f) => `<label class="wz-field ${f.wide ? "wide" : ""}"><span>${f.label}${f.req ? ' <b aria-hidden="true">*</b>' : ""}</span>
+            <input name="__p.${f.k}" placeholder="${f.ph}" autocomplete="off" ${NUMERIC[f.type] ? 'inputmode="numeric" dir="ltr" class="num"' : ""}></label>`).join("")}
+          </div>
+          <button type="button" class="btn primary wz-addp" data-add-person>+ افزودن ${s.unit}</button>
+          <em class="err"></em>
+          <ol class="wz-items">${items.length
+            ? items.map((p, i) => `<li><span class="n">${fa(i + 1)}</span><span class="t">${esc(fullName(p))}<small>${esc(s.describe(p))}</small></span>
+                <button type="button" class="icon-btn" data-del-person="${i}" aria-label="حذف">×</button></li>`).join("")
+            : `<li class="wz-empty">${s.empty}</li>`}</ol>
+        </div>`;
+    }
+
+    function addPerson() {
+      const s = STEPS[step];
+      const pane = root.querySelector(".wz-pane:last-child");
+      const p = {};
+      let bad = null;
+      s.fields.forEach((f) => {
+        const el = pane.querySelector(`[name="__p.${f.k}"]`);
+        let v = el.value.trim();
+        if (NUMERIC[f.type]) v = en(v).replace(/\D/g, "");
+        p[f.k] = v;
+        if (!bad && f.req && !v) bad = [el, `${f.label} ${s.unit} را وارد کنید`];
+        else if (!bad && v && NUMERIC[f.type] && NUMERIC[f.type].check && !NUMERIC[f.type].check(v)) bad = [el, NUMERIC[f.type].msg];
+      });
+      if (bad) {
+        const box = pane.querySelector(".wz-people");
+        box.classList.add("bad");
+        box.querySelector(":scope > .err").textContent = bad[1];
+        bad[0].focus();
+        return;
+      }
+      data[s.k].push(p);
+      flashSaved();
+      rerender("[name='__p.first']");
     }
 
     function listHtml(s) {
@@ -210,7 +370,7 @@
       const s = STEPS[step];
       let body = "";
       if (s.kind === "person" || s.kind === "address") {
-        const fields = s.kind === "person" ? PERSON : ADDRESS;
+        const fields = stepFields(s);
         body = `<div class="wz-grid">${fields.map((f) => fieldHtml(`${s.who}.${f.k}`, f)).join("")}</div>
           ${s.kind === "address" && s.who === "a" ? `<button type="button" class="wz-link" data-copy-addr>همان نشانی ${def.roles.d}</button>` : ""}
           <p class="wz-hint">${def.roles[s.who]} · فیلدهای ستاره‌دار لازم‌اند</p>`;
@@ -218,6 +378,8 @@
         body = `<div class="wz-grid">${s.fields.map((f) => fieldHtml(f.k, f)).join("")}</div>`;
       } else if (s.kind === "list") {
         body = listHtml(s);
+      } else if (s.kind === "people") {
+        body = peopleHtml(s);
       } else if (s.kind === "body") {
         body = `${s.pre ? `<div class="wz-grid wz-pre">${s.pre.map((f) => fieldHtml(f.k, f)).join("")}</div>` : ""}
           <div class="wz-letter">
@@ -290,13 +452,13 @@
     const rerender = (focusSel) => { root.querySelector(".wz-stage").innerHTML = ""; render(0, focusSel); };
 
     function bindPane(pane) {
-      pane.querySelectorAll("input:not([name=__add]), textarea").forEach((el) => {
+      pane.querySelectorAll("input:not([name^=__]), textarea").forEach((el) => {
         el.addEventListener("input", () => {
           let v = el.value;
           const kind = el.dataset.kind;
           if (kind) {
             v = en(v).replace(/\D/g, "");
-            if (kind === "nid") { v = v.slice(0, 10); el.value = fa(v); }
+            if (kind !== "money") { v = v.slice(0, NUMERIC[kind].max); el.value = fa(v); }
             else {
               v = v.replace(/^0+/, "").slice(0, 18);
               el.value = money(v);
@@ -317,7 +479,13 @@
         if (e.key !== "Enter") return;
         e.preventDefault();
         if (el.name === "__add") { addItem(); return; }
-        const list = [...pane.querySelectorAll("input:not([name=__add]), textarea")];
+        if (el.name.startsWith("__p.")) {
+          const sub = [...pane.querySelectorAll("input[name^='__p.']")];
+          const j = sub.indexOf(el);
+          if (j < sub.length - 1) sub[j + 1].focus(); else addPerson();
+          return;
+        }
+        const list = [...pane.querySelectorAll("input:not([name^=__]), textarea")];
         const i = list.indexOf(el);
         if (i < list.length - 1) list[i + 1].focus(); else go(1);
       }));
@@ -359,10 +527,9 @@
         const v = String(get(name) || "").trim();
         const el = pane.querySelector(`[name="${name}"]`);
         if (f.req && !v) fail(el, `${f.label} را وارد کنید`);
-        else if (f.type === "nid" && !validNid(v)) fail(el, "شماره ملی معتبر نیست");
+        else if (v && NUMERIC[f.type] && NUMERIC[f.type].check && !NUMERIC[f.type].check(v)) fail(el, NUMERIC[f.type].msg);
       };
-      if (s.kind === "person") PERSON.forEach((f) => check(`${s.who}.${f.k}`, f));
-      else if (s.kind === "address") ADDRESS.forEach((f) => check(`${s.who}.${f.k}`, f));
+      if (s.kind === "person" || s.kind === "address") stepFields(s).forEach((f) => check(`${s.who}.${f.k}`, f));
       else if (s.kind === "fields") s.fields.forEach((f) => check(f.k, f));
       else if (s.kind === "list" && !data[s.k].length) fail(pane.querySelector("[name=__add]"), "دست‌کم یک مورد اضافه کنید");
       else if (s.kind === "body") {
@@ -440,6 +607,8 @@
         inp.focus();
         flashSaved();
       } else if (t.matches("[data-add]")) addItem();
+      else if (t.matches("[data-add-person]")) addPerson();
+      else if (t.matches("[data-del-person]")) { data[STEPS[step].k].splice(Number(t.dataset.delPerson), 1); flashSaved(); rerender(); }
       else if (t.matches("[data-pick]")) addItem(t.dataset.pick);
       else if (t.matches("[data-del]")) { data[STEPS[step].k].splice(Number(t.dataset.del), 1); flashSaved(); rerender(); }
       else if (t.matches("[data-up]")) {
@@ -447,7 +616,7 @@
         [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
         flashSaved(); rerender();
       } else if (t.matches("[data-copy-addr]")) {
-        ADDRESS.forEach((f) => (data.a[f.k] = data.d[f.k]));
+        stepFields(s0("address", "d")).forEach((f) => (data.a[f.k] = data.d[f.k]));
         rerender();
         hooks.toast(`نشانی ${def.roles.d} کپی شد`);
       } else if (t.matches("[data-print]")) window.print();

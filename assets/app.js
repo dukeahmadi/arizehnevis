@@ -214,11 +214,14 @@
   function route() {
     const h = location.hash.slice(1) || "home";
     let html, navKey = h, crumb, mTitle = "";
-    document.body.classList.toggle("wizard-on", h === "new-ezharnameh");
-    if (h === "new-ezharnameh") {
+    const wk = h.startsWith("new-") ? h.slice(4) : "";
+    const isWiz = !!wk && window.DocWizard.has(wk);
+    document.body.classList.toggle("wizard-on", isWiz);
+    if (isWiz) {
+      const title = window.DocWizard.title(wk);
       $("view").innerHTML = `<div id="wiz"></div>`;
-      setChrome("home", `<a href="#home">خانه</a> / <a href="#doc-ezharnameh">اظهارنامه</a> / <b>اظهارنامه جدید</b>`, "اظهارنامه جدید");
-      window.Ezharnameh.mount($("wiz"), { addCase, toast });
+      setChrome("home", `<a href="#home">خانه</a> / <a href="#doc-${wk}">${title}</a> / <b>${title} جدید</b>`, `${title} جدید`);
+      window.DocWizard.mount($("wiz"), { addCase, toast }, wk);
       window.scrollTo(0, 0);
       onScroll();
       return;
@@ -261,7 +264,8 @@
     });
     const st = $("start");
     if (st) st.addEventListener("click", () => {
-      if (location.hash === "#doc-ezharnameh") location.hash = "new-ezharnameh";
+      const k = location.hash.slice(5);
+      if (window.DocWizard.has(k)) location.hash = "new-" + k;
       else toast("فرم این بخش در مرحله بعد ساخته می‌شود");
     });
     document.querySelectorAll("[data-t]").forEach((cb) =>
@@ -282,7 +286,7 @@
 
   function openPicker() {
     openSheet(`<h3>چه سندی می‌نویسید؟</h3><p class="sub">نوع سند را انتخاب کنید</p>
-      <div class="pick">${TYPES.map((t) => `<a href="#${t.key === "ezharnameh" ? "new-ezharnameh" : "doc-" + t.key}" data-close>${seal(t)}<b>${t.title}</b><small>${t.desc}</small></a>`).join("")}</div>`);
+      <div class="pick">${TYPES.map((t) => `<a href="#${window.DocWizard.has(t.key) ? "new-" : "doc-"}${t.key}" data-close>${seal(t)}<b>${t.title}</b><small>${t.desc}</small></a>`).join("")}</div>`);
   }
 
   function addCase(c) {

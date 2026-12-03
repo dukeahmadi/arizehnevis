@@ -301,8 +301,8 @@
       const shown = f.type === "money" ? money(v) : NUMERIC[f.type] ? fa(v) : v;
       const attrs = NUMERIC[f.type] ? `inputmode="numeric" dir="ltr" class="num" data-kind="${f.type}" ${NUMERIC[f.type].max ? `maxlength="${NUMERIC[f.type].max}"` : ""}` : "";
       return `<label class="wz-field ${f.wide ? "wide" : ""}">
-        <span>${f.label}${f.req ? ' <b aria-hidden="true">*</b>' : ""}</span>
-        <input name="${name}" value="${esc(shown)}" placeholder="${f.ph}" autocomplete="off" ${attrs} ${f.req ? "required" : ""}>
+        <span>${f.label}</span>
+        <input name="${name}" value="${esc(shown)}" placeholder="${f.ph}" autocomplete="off" ${attrs}>
         ${f.type === "money" ? `<small class="wz-sub" data-money-hint>${moneyHint(v, f.hint)}</small>` : f.hint ? `<small class="wz-sub">${f.hint}</small>` : ""}
         <em class="err"></em>
         ${f.sugg ? `<div class="wz-sugg">${f.sugg.map((t) => `<button type="button" class="chip" data-sugg="${name}" data-v="${t}">${t}</button>`).join("")}</div>` : ""}
@@ -315,7 +315,7 @@
     function peopleHtml(s) {
       const items = data[s.k];
       return `<div class="wz-list wz-people">
-          <div class="wz-grid wz-subform">${s.fields.map((f) => `<label class="wz-field ${f.wide ? "wide" : ""}"><span>${f.label}${f.req ? ' <b aria-hidden="true">*</b>' : ""}</span>
+          <div class="wz-grid wz-subform">${s.fields.map((f) => `<label class="wz-field ${f.wide ? "wide" : ""}"><span>${f.label}</span>
             <input name="__p.${f.k}" placeholder="${f.ph}" autocomplete="off" ${NUMERIC[f.type] ? 'inputmode="numeric" dir="ltr" class="num"' : ""}></label>`).join("")}
           </div>
           <button type="button" class="btn primary wz-addp" data-add-person>+ افزودن ${s.unit}</button>
@@ -337,9 +337,9 @@
         let v = el.value.trim();
         if (NUMERIC[f.type]) v = en(v).replace(/\D/g, "");
         p[f.k] = v;
-        if (!bad && f.req && !v) bad = [el, `${f.label} ${s.unit} را وارد کنید`];
-        else if (!bad && v && NUMERIC[f.type] && NUMERIC[f.type].check && !NUMERIC[f.type].check(v)) bad = [el, NUMERIC[f.type].msg];
+        if (!bad && v && NUMERIC[f.type] && NUMERIC[f.type].check && !NUMERIC[f.type].check(v)) bad = [el, NUMERIC[f.type].msg];
       });
+      if (!bad && !Object.values(p).some(Boolean)) bad = [pane.querySelector("[name^='__p.']"), `دست‌کم یکی از مشخصات ${s.unit} را بنویسید`];
       if (bad) {
         const box = pane.querySelector(".wz-people");
         box.classList.add("bad");
@@ -373,7 +373,7 @@
         const fields = stepFields(s);
         body = `<div class="wz-grid">${fields.map((f) => fieldHtml(`${s.who}.${f.k}`, f)).join("")}</div>
           ${s.kind === "address" && s.who === "a" ? `<button type="button" class="wz-link" data-copy-addr>همان نشانی ${def.roles.d}</button>` : ""}
-          <p class="wz-hint">${def.roles[s.who]} · فیلدهای ستاره‌دار لازم‌اند</p>`;
+          <p class="wz-hint">${def.roles[s.who]} · هر فیلدی را که می‌دانید پر کنید؛ هیچ‌کدام اجباری نیست</p>`;
       } else if (s.kind === "fields") {
         body = `<div class="wz-grid">${s.fields.map((f) => fieldHtml(f.k, f)).join("")}</div>`;
       } else if (s.kind === "list") {
@@ -384,7 +384,7 @@
         body = `${s.pre ? `<div class="wz-grid wz-pre">${s.pre.map((f) => fieldHtml(f.k, f)).join("")}</div>` : ""}
           <div class="wz-letter">
             <div class="wz-opener" id="wz-opener">${esc(def.opener(data)).replace(/\n/g, "<br>")}</div>
-            <textarea name="body" placeholder="ادامه متن را اینجا بنویسید…" required>${esc(data.body)}</textarea>
+            <textarea name="body" placeholder="ادامه متن را اینجا بنویسید…">${esc(data.body)}</textarea>
             <em class="err"></em>
             <div class="wz-count"><span id="wz-count">${words(data.body)}</span> کلمه</div>
           </div>`;
@@ -526,15 +526,12 @@
       const check = (name, f) => {
         const v = String(get(name) || "").trim();
         const el = pane.querySelector(`[name="${name}"]`);
-        if (f.req && !v) fail(el, `${f.label} را وارد کنید`);
-        else if (v && NUMERIC[f.type] && NUMERIC[f.type].check && !NUMERIC[f.type].check(v)) fail(el, NUMERIC[f.type].msg);
+        if (v && NUMERIC[f.type] && NUMERIC[f.type].check && !NUMERIC[f.type].check(v)) fail(el, NUMERIC[f.type].msg);
       };
       if (s.kind === "person" || s.kind === "address") stepFields(s).forEach((f) => check(`${s.who}.${f.k}`, f));
       else if (s.kind === "fields") s.fields.forEach((f) => check(f.k, f));
-      else if (s.kind === "list" && !data[s.k].length) fail(pane.querySelector("[name=__add]"), "دست‌کم یک مورد اضافه کنید");
       else if (s.kind === "body") {
         (s.pre || []).forEach((f) => check(f.k, f));
-        if (ok && (data.body || "").trim().length < 10) fail(pane.querySelector("[name=body]"), "متن را کامل‌تر بنویسید");
       }
       return ok;
     }
@@ -557,7 +554,10 @@
     }
 
     function finish() {
-      const c = hooks.addCase({ type: key, status: "review", text: fullText(), ...def.toCase(data), form: JSON.parse(JSON.stringify(data)) });
+      const info = def.toCase(data);
+      if (!info.subject) info.subject = `${def.title} بدون موضوع`;
+      if (!info.client) info.client = "مراجع بی‌نام";
+      const c = hooks.addCase({ type: key, status: "review", text: fullText(), ...info, form: JSON.parse(JSON.stringify(data)) });
       try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
       root.querySelector(".wz-stage").innerHTML = `<div class="wz-pane wz-done">
           <div class="wz-icon big">${ICONS.seal}</div>

@@ -424,3 +424,42 @@ svg { width: 22px; height: 22px; flex: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- پنل رئیس ---------- */
+.experts { list-style: none; margin: 0; padding: 0; }
+.expert {
+  display: grid; grid-template-columns: 42px minmax(0, 1.3fr) 90px minmax(0, 1fr) auto; gap: 16px; align-items: center;
+  padding: 14px 0; border-top: 1px solid var(--line);
+}
+.expert:first-child { border-top-color: transparent; }
+.expert .avatar { box-shadow: none; }
+.expert b { display: block; font-weight: 700; }
+.expert small { display: block; color: var(--muted); font-size: 13px; }
+.ex-load { text-align: center; }
+.ex-load b { font-size: 20px; font-weight: 800; }
+.ex-state { display: grid; gap: 4px; justify-items: start; }
+.ex-state .called { color: var(--gold); font-weight: 700; font-size: 12px; }
+.ex-act { display: flex; gap: 8px; }
+.ex-act .btn { height: 40px; padding: 0 14px; font-size: 14px; }
+.case.assign { grid-template-columns: 46px minmax(0, 1.4fr) minmax(160px, .8fr); cursor: default; }
+.ex-pick { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.ex-pick select { height: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; padding: 0 10px; }
+.call-banner {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 14px 18px; border-radius: 18px;
+  position: relative; z-index: 1; background: #F6ECD8; color: #1E2A2C; border: 1px solid #E3CFA4;
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, .5); animation: callIn .4s ease;
+}
+.call-banner > svg { width: 26px; height: 26px; color: var(--gold); flex: none; }
+.call-banner span { flex: 1; }
+.call-banner b { display: block; }
+.call-banner small { color: #6B6455; }
+.call-banner .btn { height: 40px; background: #fff; color: #1E2A2C; }
+@keyframes callIn { from { opacity: 0; transform: translateY(-8px); } }
+@media (max-width: 899px) {
+  .expert { grid-template-columns: 42px minmax(0, 1fr) auto; row-gap: 10px; }
+  .ex-load { display: none; }
+  .ex-act { grid-column: 1 / -1; }
+  .ex-act .btn { flex: 1; }
+  .case.assign { grid-template-columns: 46px minmax(0, 1fr); }
+  .case.assign .ex-pick { grid-column: 1 / -1; }
+}

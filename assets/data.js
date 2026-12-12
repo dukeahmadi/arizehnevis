@@ -14,13 +14,26 @@ window.STATUS = {
 };
 
 window.CASES = [
-  { id: 2417, type: "dadkhast",   client: "حسین کاظمی",  subject: "مطالبه وجه چک",                 court: "شورای حل اختلاف",         date: "امروز، ۱۰:۲۰", status: "new" },
-  { id: 2416, type: "shekvaeeh",  client: "زهرا محمدی",  subject: "کلاهبرداری اینترنتی",           court: "دادسرای جرائم رایانه‌ای", date: "امروز، ۰۹:۴۵", status: "draft" },
-  { id: 2415, type: "layeheh",    client: "علی نوروزی",  subject: "لایحه دفاعیه تجدیدنظر",         court: "دادگاه تجدیدنظر استان",    date: "دیروز",        status: "review" },
-  { id: 2414, type: "ezharnameh", client: "فاطمه احمدی", subject: "تخلیه ملک استیجاری",            court: "دفتر خدمات قضایی",         date: "دیروز",        status: "draft" },
-  { id: 2413, type: "dadkhast",   client: "رضا صادقی",   subject: "الزام به تنظیم سند رسمی",      court: "دادگاه حقوقی",              date: "۸ آذر",        status: "done" },
-  { id: 2412, type: "shekvaeeh",  client: "مینا جعفری",  subject: "توهین و تهدید",                 court: "دادسرای عمومی و انقلاب",   date: "۷ آذر",        status: "done" },
+  { id: 2417, expert: null, type: "dadkhast",   client: "حسین کاظمی",  subject: "مطالبه وجه چک",                 court: "شورای حل اختلاف",         date: "امروز، ۱۰:۲۰", status: "new" },
+  { id: 2416, expert: 1, type: "shekvaeeh",  client: "زهرا محمدی",  subject: "کلاهبرداری اینترنتی",           court: "دادسرای جرائم رایانه‌ای", date: "امروز، ۰۹:۴۵", status: "draft" },
+  { id: 2415, expert: 2, type: "layeheh",    client: "علی نوروزی",  subject: "لایحه دفاعیه تجدیدنظر",         court: "دادگاه تجدیدنظر استان",    date: "دیروز",        status: "review" },
+  { id: 2414, expert: 1, type: "ezharnameh", client: "فاطمه احمدی", subject: "تخلیه ملک استیجاری",            court: "دفتر خدمات قضایی",         date: "دیروز",        status: "draft" },
+  { id: 2413, expert: 3, type: "dadkhast",   client: "رضا صادقی",   subject: "الزام به تنظیم سند رسمی",      court: "دادگاه حقوقی",              date: "۸ آذر",        status: "done" },
+  { id: 2412, expert: 2, type: "shekvaeeh",  client: "مینا جعفری",  subject: "توهین و تهدید",                 court: "دادسرای عمومی و انقلاب",   date: "۷ آذر",        status: "done" },
 ];
+
+// کارشناسان شعبه (برای پنل رئیس). کارشناس اول همان کاربر فعلی پنل کارشناسی است.
+window.EXPERTS = [
+  { id: 1, name: "مریم رضایی",  role: "کارشناس ارشد", branch: "شعبه مرکزی", status: "online" },
+  { id: 2, name: "حمید نادری",  role: "کارشناس",      branch: "شعبه مرکزی", status: "busy" },
+  { id: 3, name: "سارا کریمی",  role: "کارشناس",      branch: "شعبه شمال",  status: "online" },
+  { id: 4, name: "مهدی فرهادی", role: "کارشناس",      branch: "شعبه شمال",  status: "off" },
+];
+window.EXPERT_STATUS = {
+  online: { label: "آنلاین",   tone: "ok" },
+  busy:   { label: "مشغول",    tone: "warn" },
+  off:    { label: "خارج از دسترس", tone: "info" },
+};
 
 window.TASKS = [
   { time: "۱۱:۰۰", text: "تماس با حسین کاظمی برای مدارک چک", done: false },

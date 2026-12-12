@@ -4,11 +4,22 @@
   const CASES = window.CASES;
   const TASKS = window.TASKS;
   const WEEK = window.WEEK;
+  const EXPERTS = window.EXPERTS;
+  const EXPERT_STATUS = window.EXPERT_STATUS;
+  const ME = 1; // کارشناسِ واردشده (مریم رضایی)
   const CASES_KEY = "arizeh.cases";
+  const BOSS_KEY = "arizeh.boss";
   try {
     const mine = JSON.parse(localStorage.getItem(CASES_KEY) || "[]");
     if (Array.isArray(mine)) CASES.unshift(...mine.filter((m) => m && m.id && typeOf0(m.type)));
   } catch (e) {}
+  let boss = { calls: {}, assign: {} };
+  try {
+    const b = JSON.parse(localStorage.getItem(BOSS_KEY) || "{}");
+    if (b && typeof b === "object") boss = { calls: b.calls || {}, assign: b.assign || {} };
+  } catch (e) {}
+  CASES.forEach((c) => { if (c.id in boss.assign) c.expert = boss.assign[c.id]; });
+  const saveBoss = () => { try { localStorage.setItem(BOSS_KEY, JSON.stringify(boss)); } catch (e) {} };
   function typeOf0(k) { return window.DOC_TYPES.some((t) => t.key === k); }
 
   const $ = (id) => document.getElementById(id);
@@ -34,11 +45,12 @@
     { hash: "cases", label: "پرونده‌ها", icon: "i-folder", count: openCount },
     { hash: "clients", label: "مراجعین", icon: "i-users" },
     { label: "مدیریت" },
+    { hash: "boss", label: "پنل رئیس", icon: "i-boss" },
     { hash: "templates", label: "قالب‌ها", icon: "i-book" },
     { hash: "reports", label: "گزارش‌ها", icon: "i-chart" },
     { hash: "settings", label: "تنظیمات", icon: "i-gear" },
   ];
-  const TITLES = { home: "خانه", cases: "پرونده‌ها", clients: "مراجعین", templates: "قالب‌ها", reports: "گزارش‌ها", settings: "تنظیمات", more: "بیشتر" };
+  const TITLES = { home: "خانه", cases: "پرونده‌ها", clients: "مراجعین", templates: "قالب‌ها", reports: "گزارش‌ها", settings: "تنظیمات", boss: "پنل رئیس", more: "بیشتر" };
 
   let filter = "";
   let query = "";
@@ -134,12 +146,118 @@
     </section>`;
   }
 
+  /* ---------- پنل رئیس ---------- */
+  const expertOf = (id) => EXPERTS.find((e) => e.id === id);
+  const initials = (name) => name.split(" ").map((w) => w[0]).join("‌");
+  const expertLoad = (id) => CASES.filter((c) => c.expert === id && c.status !== "done").length;
+  const nowTime = () => fa(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+
+  function expertRow(e) {
+    const st = EXPERT_STATUS[e.status];
+    const call = boss.calls[e.id];
+    return `<li class="expert">
+      <span class="avatar">${initials(e.name)}</span>
+      <span><b>${esc(e.name)}</b><small>${esc(e.role)} · ${esc(e.branch)}</small></span>
+      <span class="ex-load"><b>${fa(expertLoad(e.id))}</b><small>پرونده باز</small></span>
+      <span class="ex-state"><span class="badge ${st.tone}">${st.label}</span>${call ? `<small class="called">فراخوانده شد · ${call.time}</small>` : ""}</span>
+      <span class="ex-act">
+        <button class="btn ${call ? "" : "primary"}" data-call="${e.id}">${call ? "لغو فراخوان" : "فراخوانی"}</button>
+        <button class="btn" data-assign-to="${e.id}">ارجاع پرونده</button>
+      </span>
+    </li>`;
+  }
+
+  function assignRow(c) {
+    const t = typeOf(c.type);
+    return `<li class="case assign">
+      <span class="ic">${icon(t.icon)}</span>
+      <span><b>${esc(c.subject)}</b><small>${t.title} · ${esc(c.client)} · پرونده ${fa(c.id)}</small></span>
+      <label class="ex-pick"><span>کارشناس</span>
+        <select data-assign="${c.id}">
+          <option value="">— بدون ارجاع —</option>
+          ${EXPERTS.map((e) => `<option value="${e.id}" ${c.expert === e.id ? "selected" : ""}>${esc(e.name)}</option>`).join("")}
+        </select>
+      </label>
+    </li>`;
+  }
+
+  function bossView() {
+    const open = CASES.filter((c) => c.status !== "done");
+    const free = open.filter((c) => !c.expert).length;
+    const online = EXPERTS.filter((e) => e.status === "online").length;
+    return `<section class="masthead">
+        <div class="mh-row">
+          <div>
+            <span class="date-chip">پنل رئیس</span>
+            <h1>کارشناسان شعبه</h1>
+            <p>هر کارشناس را فرا بخوانید یا پرونده‌ها را بین کارشناسان تقسیم کنید.</p>
+          </div>
+          <div class="mh-stats">
+            <div class="mh-stat"><span>کارشناسان</span><strong>${fa(EXPERTS.length)}</strong></div>
+            <div class="mh-stat"><span>آنلاین</span><strong>${fa(online)}</strong></div>
+            <div class="mh-stat"><span>بدون ارجاع</span><strong>${fa(free)}</strong></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" style="margin-top:20px">
+        <div class="panel-h"><h3>کارشناسان<small>فراخوانی و ارجاع پرونده</small></h3></div>
+        <ul class="experts">${EXPERTS.map(expertRow).join("")}</ul>
+      </section>
+      <section class="panel" style="margin-top:20px">
+        <div class="panel-h"><h3>ارجاع پرونده‌ها<small>${fa(open.length)} پرونده باز</small></h3></div>
+        <ul class="cases">${open.map(assignRow).join("") || `<div class="empty">پرونده بازی نیست</div>`}</ul>
+      </section>
+      <p class="note">داده‌های این صفحه نمونه هستند و فعلاً فقط روی همین دستگاه ذخیره می‌شوند.</p>`;
+  }
+
+  function rerenderBoss() {
+    if (location.hash.slice(1) !== "boss") return;
+    const y = window.scrollY;
+    $("view").innerHTML = bossView();
+    window.scrollTo(0, y);
+  }
+
+  function toggleCall(id) {
+    const e = expertOf(id);
+    if (boss.calls[id]) { delete boss.calls[id]; toast(`فراخوان ${e.name} لغو شد`); }
+    else { boss.calls[id] = { time: nowTime() }; toast(`${e.name} فراخوانده شد`); }
+    saveBoss();
+    rerenderBoss();
+  }
+
+  function assign(caseId, expertId) {
+    const c = CASES.find((x) => x.id === caseId);
+    if (!c) return;
+    c.expert = expertId || null;
+    boss.assign[caseId] = c.expert;
+    saveBoss();
+    toast(c.expert ? `پرونده ${fa(caseId)} به ${expertOf(c.expert).name} ارجاع شد` : `ارجاع پرونده ${fa(caseId)} برداشته شد`);
+  }
+
+  function openAssign(expertId) {
+    const e = expertOf(expertId);
+    const list = CASES.filter((c) => c.status !== "done" && c.expert !== expertId);
+    openSheet(`<h3>ارجاع پرونده به ${esc(e.name)}</h3><p class="sub">پرونده‌ای را انتخاب کنید</p>
+      ${list.length ? `<ul class="cases">${list.map((c) => {
+        const t = typeOf(c.type);
+        const cur = c.expert ? expertOf(c.expert).name : "بدون ارجاع";
+        return `<li class="case" data-give="${c.id}" data-to="${expertId}"><span class="ic">${icon(t.icon)}</span>
+          <span><b>${esc(c.subject)}</b><small>${t.title} · ${esc(c.client)}</small></span><span class="court">${esc(cur)}</span><span>${icon("i-arrow")}</span></li>`;
+      }).join("")}</ul>` : `<div class="empty">پرونده دیگری برای ارجاع نیست</div>`}`);
+  }
+
+  function callBanner() {
+    const call = boss.calls[ME];
+    return call ? `<div class="call-banner">${icon("i-bell")}<span><b>رئیس شما را فراخوانده است</b><small>ساعت ${call.time}</small></span>
+      <button class="btn" data-ack>دیدم</button></div>` : "";
+  }
+
   /* ---------- صفحه‌ها ---------- */
   const views = {
     home() {
       const review = CASES.filter((c) => c.status === "review").length;
       const done = WEEK.reduce((a, w) => a + w.n, 0);
-      return `<section class="masthead">
+      return `<section class="masthead">${callBanner()}
           <div class="mh-row">
             <div>
               ${today ? `<span class="date-chip">${today}</span>` : ""}
@@ -233,6 +351,7 @@
       crumb = `<a href="#home">خانه</a> / <b>${t.title}</b>`;
       mTitle = t.title;
     } else if (h === "cases") html = views.cases();
+    else if (h === "boss") html = bossView();
     else if (h === "more") html = views.more();
     else if (TITLES[h] && h !== "home") html = views.placeholder(TITLES[h]);
     else { html = views.home(); navKey = "home"; }
@@ -291,7 +410,7 @@
 
   function addCase(c) {
     const id = Math.max(...CASES.map((x) => x.id)) + 1;
-    const rec = { id, date: "همین الان", ...c };
+    const rec = { id, date: "همین الان", expert: ME, ...c };
     CASES.unshift(rec);
     const t = typeOf(c.type);
     if (t) t.open += 1;
@@ -349,12 +468,27 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-new]")) { openPicker(); return; }
     if (e.target.closest("[data-close]")) { closeSheet(); return; }
+    const call = e.target.closest("[data-call]");
+    if (call) { toggleCall(Number(call.dataset.call)); return; }
+    const to = e.target.closest("[data-assign-to]");
+    if (to) { openAssign(Number(to.dataset.assignTo)); return; }
+    const give = e.target.closest("[data-give]");
+    if (give) { assign(Number(give.dataset.give), Number(give.dataset.to)); closeSheet(); rerenderBoss(); return; }
+    if (e.target.closest("[data-ack]")) {
+      delete boss.calls[ME]; saveBoss();
+      const b = document.querySelector(".call-banner"); if (b) b.remove();
+      toast("به رئیس اطلاع داده شد"); return;
+    }
     const chip = e.target.closest(".chip");
     if (chip) { filter = chip.dataset.f; refreshList(); return; }
     const link = e.target.closest("[data-href]");
     if (link) { location.hash = link.dataset.href; return; }
     const row = e.target.closest(".case[data-id]");
     if (row) openCase(Number(row.dataset.id));
+  });
+  document.addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-assign]");
+    if (sel) { assign(Number(sel.dataset.assign), Number(sel.value) || null); rerenderBoss(); }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeSheet();
